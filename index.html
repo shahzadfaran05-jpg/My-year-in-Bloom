@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#c97d93">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="2026 Planner">
+<link rel="manifest" id="manifest-placeholder">
+<title>✿ 2026 Year Planner ✿</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Lato:wght@300;400&family=Dancing+Script:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blush:#f2c4ce;--rose:#e8a0b0;--mauve:#c97d93;
+  --sage:#b2c9ad;--sage-dark:#8aad83;
+  --cream:#fdf6f0;--cream2:#faebd7;--latte:#e8d5c0;
+  --dusty-lilac:#d4b8d8;--lilac-dark:#b08fb8;
+  --gold:#c9a96e;--green-ok:#6abf8a;
+  --text-dark:#4a3540;--text-mid:#7a5a66;--text-light:#aa8a96;
+  --shadow:rgba(74,53,64,.12);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Lato',sans-serif;background:var(--cream);color:var(--text-dark);min-height:100vh;}
+
+/* ── ONBOARDING OVERLAY ── */
+#onboarding{
+  position:fixed;inset:0;z-index:9999;
+  background:linear-gradient(145deg,#fdf0f5,#f0f5fd,#f0fdf5);
+  display:flex;align-items:center;justify-content:center;
+  padding:24px;
+}
+.ob-card{
+  background:white;border-radius:28px;
+  box-shadow:0 24px 64px rgba(74,53,64,.18);
+  padding:40px 36px;max-width:420px;width:100%;
+  text-align:center;position:relative;overflow:hidden;
+}
+.ob-card::before{
+  content:'';position:absolute;top:-40px;right:-40px;
+  width:160px;height:160px;border-radius:50%;
+  background:radial-gradient(circle,var(--blush),transparent 70%);
+  opacity:.4;pointer-events:none;
+}
+.ob-card::after{
+  content:'';position:absolute;bottom:-40px;left:-40px;
+  width:120px;height:120px;border-radius:50%;
+  background:radial-gradient(circle,var(--sage),transparent 70%);
+  opacity:.3;pointer-events:none;
+}
+.ob-step{display:none;animation:obIn .5s ease;}
+.ob-step.active{display:block;}
+@keyframes obIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+.ob-flowers{font-size:2.8rem;margin-bottom:12px;display:block;}
+.ob-title{font-family:'Playfair Display',serif;font-size:1.9rem;color:var(--text-dark);line-height:1.2;margin-bottom:8px;}
+.ob-sub{font-family:'Dancing Script',cursive;font-size:1.15rem;color:var(--mauve);margin-bottom:20px;}
+.ob-body{font-size:.88rem;color:var(--text-mid);line-height:1.7;margin-bottom:24px;}
+
+.ob-notice{
+  background:linear-gradient(135deg,#fef9f0,#f9f0fe);
+  border:1.5px solid var(--dusty-lilac);
+  border-radius:16px;padding:16px 18px;
+  text-align:left;margin-bottom:24px;
+}
+.ob-notice-title{font-family:'Playfair Display',serif;font-size:.95rem;color:var(--lilac-dark);margin-bottom:8px;}
+.ob-notice ul{list-style:none;display:flex;flex-direction:column;gap:7px;}
+.ob-notice li{font-size:.82rem;color:var(--text-mid);display:flex;align-items:flex-start;gap:8px;line-height:1.5;}
+.ob-notice li span{flex-shrink:0;}
+
+.ob-input-wrap{position:relative;margin-bottom:16px;}
+.ob-input{
+  width:100%;padding:14px 18px;border-radius:14px;
+  border:1.5px solid var(--blush);background:var(--cream2);
+  font-family:'Lato',sans-serif;font-size:1rem;color:var(--text-dark);
+  outline:none;transition:border-color .2s;text-align:center;
+  letter-spacing:.08em;
+}
+.ob-input:focus{border-color:var(--mauve);}
+.ob-input.name-input{letter-spacing:0;font-family:'Dancing Script',cursive;font-size:1.3rem;}
+.ob-error{font-size:.78rem;color:#e07070;margin-top:6px;min-height:18px;font-weight:700;}
+
+.ob-btn{
+  width:100%;padding:14px;border-radius:50px;border:none;
+  background:linear-gradient(135deg,var(--mauve),var(--lilac-dark));
+  color:white;font-family:'Dancing Script',cursive;font-size:1.3rem;
+  cursor:pointer;transition:all .2s;box-shadow:0 4px 18px rgba(201,125,147,.35);
+}
+.ob-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(201,125,147,.4);}
+.ob-btn:active{transform:translateY(0);}
+
+.ob-agree-btn{
+  width:100%;padding:14px;border-radius:50px;border:none;
+  background:linear-gradient(135deg,var(--sage-dark),#6aad83);
+  color:white;font-family:'Dancing Script',cursive;font-size:1.3rem;
+  cursor:pointer;transition:all .2s;box-shadow:0 4px 18px rgba(138,173,131,.35);
+  margin-bottom:10px;
+}
+.ob-agree-btn:hover{transform:translateY(-2px);}
+.ob-skip-btn{
+  background:none;border:none;font-size:.78rem;color:var(--text-light);
+  cursor:pointer;text-decoration:underline;
+}
+
+/* WELCOME SCREEN */
+.welcome-name{
+  font-family:'Dancing Script',cursive;
+  font-size:2.8rem;color:var(--mauve);
+  margin:8px 0;display:block;
+}
+.confetti-row{font-size:2rem;letter-spacing:.15em;margin:12px 0;}
+.ob-start-btn{
+  width:100%;padding:14px;border-radius:50px;border:none;
+  background:linear-gradient(135deg,var(--mauve),var(--lilac-dark));
+  color:white;font-family:'Dancing Script',cursive;font-size:1.4rem;
+  cursor:pointer;transition:all .2s;box-shadow:0 4px 18px rgba(201,125,147,.35);
+  margin-top:8px;
+}
+.ob-start-btn:hover{transform:translateY(-2px);}
+
+/* PROGRESS DOTS */
+.ob-dots{display:flex;justify-content:center;gap:7px;margin-bottom:24px;}
+.ob-dot{width:8px;height:8px;border-radius:50%;background:var(--blush);transition:all .3s;}
+.ob-dot.active{background:var(--mauve);width:22px;border-radius:4px;}
+
+/* ── MAIN APP (hidden until onboarding done) ── */
+#app{display:none;}
+#app.show{display:block;}
+
+/* ── PAGES ── */
+.page{display:none;min-height:100vh;animation:fadeIn .4s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── NAV ── */
+.topnav{
+  position:sticky;top:0;z-index:200;
+  background:rgba(253,246,240,.96);backdrop-filter:blur(10px);
+  border-bottom:1.5px solid var(--blush);
+  padding:8px 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+}
+.home-btn{font-family:'Dancing Script',cursive;font-size:1.2rem;color:var(--mauve);cursor:pointer;white-space:nowrap;}
+.home-btn:hover{color:var(--lilac-dark);}
+.breadcrumb{font-size:.74rem;color:var(--text-light);flex:1;min-width:0;}
+.breadcrumb span{color:var(--mauve);cursor:pointer;}
+.breadcrumb span:hover{text-decoration:underline;}
+.save-bar{display:flex;align-items:center;gap:6px;margin-left:auto;flex-wrap:wrap;}
+.sb-btn{display:flex;align-items:center;gap:4px;padding:5px 12px;border-radius:30px;border:1.5px solid;
+  font-family:'Lato',sans-serif;font-size:.72rem;font-weight:700;letter-spacing:.04em;cursor:pointer;transition:all .18s;white-space:nowrap;}
+.sb-save{border-color:var(--mauve);background:white;color:var(--mauve);}
+.sb-save:hover{background:var(--mauve);color:white;}
+.sb-load{border-color:var(--sage-dark);background:white;color:var(--sage-dark);}
+.sb-load:hover{background:var(--sage-dark);color:white;}
+.sb-install{border-color:var(--lilac-dark);background:var(--lilac-dark);color:white;display:none;}
+.sb-install:hover{background:var(--dusty-lilac);}
+#save-toast{font-size:.7rem;color:var(--green-ok);font-weight:700;opacity:0;transition:opacity .3s;white-space:nowrap;}
+
+/* INSTALL BANNER */
+#install-banner{display:none;background:linear-gradient(135deg,#f5e6f0,#e8f0e8);border:1.5px solid var(--dusty-lilac);border-radius:18px;margin:16px 20px 0;padding:16px 20px;align-items:center;gap:14px;flex-wrap:wrap;}
+#install-banner.show{display:flex;}
+.ib-icon{font-size:2rem;flex-shrink:0;}
+.ib-text{flex:1;min-width:160px;}
+.ib-title{font-family:'Playfair Display',serif;font-size:.95rem;color:var(--text-dark);}
+.ib-sub{font-size:.75rem;color:var(--text-light);margin-top:2px;}
+.ib-actions{display:flex;gap:8px;flex-wrap:wrap;}
+.ib-install-btn{padding:8px 18px;border-radius:30px;background:var(--mauve);color:white;border:none;font-family:'Dancing Script',cursive;font-size:.95rem;cursor:pointer;transition:all .2s;}
+.ib-install-btn:hover{background:var(--lilac-dark);}
+.ib-dismiss{padding:8px 14px;border-radius:30px;background:transparent;color:var(--text-light);border:1.5px solid var(--latte);font-size:.75rem;cursor:pointer;}
+.ib-dismiss:hover{background:var(--latte);}
+
+/* INSTALL MODAL */
+#install-modal{display:none;position:fixed;inset:0;z-index:1000;background:rgba(74,53,64,.45);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:20px;}
+#install-modal.show{display:flex;}
+.modal-box{background:var(--cream);border-radius:24px;padding:30px 26px;max-width:420px;width:100%;box-shadow:0 20px 60px rgba(74,53,64,.25);position:relative;}
+.modal-close{position:absolute;top:12px;right:14px;background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--text-light);}
+.modal-title{font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--text-dark);margin-bottom:4px;}
+.modal-sub{font-family:'Dancing Script',cursive;font-size:1rem;color:var(--mauve);margin-bottom:18px;}
+.os-tabs{display:flex;gap:7px;margin-bottom:18px;}
+.os-tab{flex:1;padding:7px;border-radius:12px;border:1.5px solid var(--blush);background:white;font-size:.78rem;font-weight:700;color:var(--text-mid);cursor:pointer;transition:all .18s;text-align:center;}
+.os-tab.active{background:var(--mauve);color:white;border-color:var(--mauve);}
+.os-steps{display:none;}
+.os-steps.active{display:block;}
+.step{display:flex;align-items:flex-start;gap:11px;padding:9px 0;border-bottom:1px solid var(--latte);}
+.step:last-child{border-bottom:none;}
+.step-num{width:24px;height:24px;border-radius:50%;background:var(--blush);color:var(--text-dark);font-size:.72rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.step-text{font-size:.83rem;color:var(--text-dark);line-height:1.5;}
+.step-text strong{color:var(--mauve);}
+.modal-note{margin-top:14px;padding:11px 14px;background:var(--cream2);border-radius:12px;font-size:.76rem;color:var(--text-mid);line-height:1.5;}
+
+/* INDEX */
+#index-page{background:linear-gradient(160deg,#fdf6f0 0%,#fae8ed 45%,#eef4eb 100%);padding:32px 28px 64px;text-align:center;}
+.cover-deco{font-size:1.8rem;letter-spacing:.3em;color:var(--blush);margin-bottom:6px;}
+.cover-title{font-family:'Playfair Display',serif;font-size:clamp(2.4rem,6vw,4.5rem);color:var(--text-dark);line-height:1.1;}
+.cover-owner{font-family:'Dancing Script',cursive;font-size:clamp(1.5rem,4vw,2.2rem);color:var(--mauve);margin:4px 0 6px;}
+.cover-subtitle{font-family:'Dancing Script',cursive;font-size:clamp(1rem,2.5vw,1.5rem);color:var(--text-light);margin:0 0 28px;}
+.divider{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 auto 28px;max-width:420px;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--rose));}
+.divider::after{background:linear-gradient(90deg,var(--rose),transparent);}
+.divider span{font-size:1rem;color:var(--rose);}
+.months-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;max-width:860px;margin:0 auto 44px;}
+.month-card{background:white;border:1.5px solid var(--blush);border-radius:18px;padding:20px 14px 16px;cursor:pointer;transition:transform .22s,box-shadow .22s,border-color .22s;position:relative;overflow:hidden;}
+.month-card::before{content:'';position:absolute;inset:0;background:var(--card-accent);opacity:.08;border-radius:inherit;}
+.month-card:hover{transform:translateY(-5px);box-shadow:0 12px 32px var(--shadow);border-color:var(--mauve);}
+.mc-emoji{font-size:1.8rem;display:block;margin-bottom:6px;}
+.mc-num{font-size:.68rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--text-light);}
+.mc-name{font-family:'Playfair Display',serif;font-size:1.25rem;color:var(--text-dark);}
+.quick-links{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:36px;}
+.ql-btn{padding:10px 22px;border-radius:50px;border:1.5px solid var(--blush);background:white;font-family:'Dancing Script',cursive;font-size:1rem;color:var(--text-mid);cursor:pointer;transition:all .2s;}
+.ql-btn:hover{background:var(--blush);color:var(--text-dark);transform:scale(1.04);}
+.ql-btn.notes-btn{border-color:var(--sage);}
+.ql-btn.notes-btn:hover{background:var(--sage);}
+.note-strip{max-width:560px;margin:0 auto;background:white;border:1.5px solid var(--sage);border-radius:20px;padding:22px 26px;text-align:left;}
+.note-strip h3{font-family:'Playfair Display',serif;font-size:1rem;color:var(--sage-dark);margin-bottom:10px;}
+
+textarea,input[type=text]{width:100%;border:none;outline:none;font-family:'Lato',sans-serif;font-size:.88rem;color:var(--text-dark);background:var(--cream2);border-radius:10px;padding:10px 12px;line-height:1.7;resize:vertical;}
+textarea.small{min-height:70px;}textarea.med{min-height:90px;}textarea.big{min-height:140px;}
+
+.mp-header{display:flex;align-items:center;gap:14px;margin-bottom:28px;flex-wrap:wrap;}
+.mp-emoji{font-size:2.8rem;}
+.mp-title{font-family:'Playfair Display',serif;font-size:2.5rem;color:var(--text-dark);}
+.mp-year{font-family:'Dancing Script',cursive;font-size:1.4rem;color:var(--mauve);}
+.weeks-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-bottom:30px;}
+.week-card{background:white;border:1.5px solid var(--blush);border-radius:16px;padding:16px;cursor:pointer;transition:all .22s;}
+.week-card:hover{transform:translateY(-4px);box-shadow:0 8px 24px var(--shadow);border-color:var(--mauve);}
+.wc-label{font-size:.66rem;text-transform:uppercase;letter-spacing:.12em;color:var(--text-light);font-weight:700;}
+.wc-num{font-family:'Playfair Display',serif;font-size:1.9rem;color:var(--mauve);}
+.wc-dates{font-size:.8rem;color:var(--text-light);margin-top:2px;}
+.mp-notes{background:white;border:1.5px solid var(--sage);border-radius:20px;padding:22px 26px;}
+.mp-notes h3{font-family:'Playfair Display',serif;color:var(--sage-dark);margin-bottom:12px;}
+
+.wp-title{font-family:'Playfair Display',serif;font-size:2rem;color:var(--text-dark);}
+.wp-sub{font-family:'Dancing Script',cursive;font-size:1.2rem;color:var(--mauve);margin-bottom:24px;}
+.days-row{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:24px;}
+@media(max-width:700px){.days-row{grid-template-columns:repeat(2,1fr);}}
+.day-cell{background:white;border:1.5px solid var(--blush);border-radius:14px;padding:12px 10px;cursor:pointer;transition:all .2s;min-height:110px;}
+.day-cell:hover{border-color:var(--mauve);box-shadow:0 6px 20px var(--shadow);transform:translateY(-3px);}
+.dc-name{font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text-light);font-weight:700;}
+.dc-date{font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--mauve);}
+.dc-preview{font-size:.7rem;color:var(--text-light);margin-top:5px;overflow:hidden;max-height:40px;line-height:1.4;}
+.week-summary{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+@media(max-width:600px){.week-summary{grid-template-columns:1fr;}}
+.ws-card{background:white;border-radius:18px;padding:18px 20px;border:1.5px solid var(--dusty-lilac);}
+.ws-card h4{font-family:'Playfair Display',serif;font-size:.95rem;color:var(--lilac-dark);margin-bottom:10px;}
+.dp-dayname{font-family:'Dancing Script',cursive;font-size:1.9rem;color:var(--mauve);}
+.dp-date{font-family:'Playfair Display',serif;font-size:2.2rem;color:var(--text-dark);margin-bottom:24px;}
+.dp-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px;}
+@media(max-width:520px){.dp-grid{grid-template-columns:1fr;}}
+.dp-block{background:white;border-radius:16px;padding:16px 18px;border:1.5px solid var(--blush);}
+.dp-block.full{grid-column:1/-1;}
+.dp-block h4{font-family:'Playfair Display',serif;font-size:.95rem;color:var(--mauve);margin-bottom:9px;}
+.time-slots{display:flex;flex-direction:column;gap:5px;}
+.ts-row{display:flex;align-items:center;gap:8px;}
+.ts-time{font-size:.7rem;font-weight:700;color:var(--text-light);min-width:36px;}
+.ts-input{flex:1;border:none;border-bottom:1px solid var(--latte);background:transparent;outline:none;font-family:'Lato',sans-serif;font-size:.83rem;padding:3px 5px;color:var(--text-dark);}
+.ts-input:focus{border-bottom-color:var(--mauve);}
+.habit-row{display:flex;align-items:center;gap:9px;margin:5px 0;}
+.habit-row input[type=checkbox]{accent-color:var(--mauve);width:15px;height:15px;cursor:pointer;flex-shrink:0;}
+.habit-row input[type=text]{flex:1;border:none;border-bottom:1px solid var(--latte);background:transparent;border-radius:0;padding:3px 4px;}
+.habit-row input[type=text]:focus{border-bottom-color:var(--mauve);}
+.np-title{font-family:'Playfair Display',serif;font-size:2.2rem;color:var(--text-dark);margin-bottom:4px;}
+.np-sub{font-family:'Dancing Script',cursive;font-size:1.2rem;color:var(--sage-dark);margin-bottom:26px;}
+.notes-sections{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media(max-width:550px){.notes-sections{grid-template-columns:1fr;}}
+.ns-card{background:white;border-radius:18px;padding:20px;}
+.ns-card h3{font-family:'Playfair Display',serif;font-size:1rem;margin-bottom:10px;}
+.pw{padding:28px 22px 60px;max-width:960px;margin:0 auto;}
+.page-footer{text-align:center;padding:28px 0 14px;font-family:'Dancing Script',cursive;font-size:.95rem;color:var(--text-light);}
+.scroll-hint{font-size:.7rem;color:var(--text-light);text-align:center;padding:5px 0 14px;letter-spacing:.08em;}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════
+     ONBOARDING OVERLAY
+══════════════════════════════════ -->
+<div id="onboarding">
+  <div class="ob-card">
+
+    <!-- DOTS -->
+    <div class="ob-dots">
+      <div class="ob-dot active" id="dot-0"></div>
+      <div class="ob-dot" id="dot-1"></div>
+      <div class="ob-dot" id="dot-2"></div>
+    </div>
+
+    <!-- STEP 0: PASSWORD -->
+    <div class="ob-step active" id="ob-step-0">
+      <span class="ob-flowers">🌸</span>
+      <div class="ob-title">Welcome, lovely!</div>
+      <div class="ob-sub">Your personal year planner awaits ✿</div>
+      <div class="ob-body">This planner was made just for you. Please enter your access password to continue.</div>
+      <div class="ob-input-wrap">
+        <input class="ob-input" type="password" id="pw-input" placeholder="Enter password" onkeydown="if(event.key==='Enter')checkPassword()">
+        <div class="ob-error" id="pw-error"></div>
+      </div>
+      <button class="ob-btn" onclick="checkPassword()">✿ Enter my Planner</button>
+    </div>
+
+    <!-- STEP 1: NOTICE + NAME -->
+    <div class="ob-step" id="ob-step-1">
+      <span class="ob-flowers">💌</span>
+      <div class="ob-title">A little note first</div>
+      <div class="ob-sub">before we get started ✿</div>
+      <div class="ob-notice">
+        <div class="ob-notice-title">✦ This planner is personal to you</div>
+        <ul>
+          <li><span>🔒</span> Your name will be beautifully embedded in the planner</li>
+          <li><span>🚫</span> This planner is for your use only — please don't share or resell it</li>
+          <li><span>💾</span> Your notes are saved in your browser and can be exported anytime</li>
+          <li><span>🌸</span> Enjoy every page — it was made with love just for you!</li>
+        </ul>
+      </div>
+      <div class="ob-body">What's your name? We'll add it to your planner ✨</div>
+      <div class="ob-input-wrap">
+        <input class="ob-input name-input" type="text" id="name-input" placeholder="Your name…" maxlength="30" onkeydown="if(event.key==='Enter')submitName()">
+        <div class="ob-error" id="name-error"></div>
+      </div>
+      <button class="ob-agree-btn" onclick="submitName()">✿ I agree & continue</button>
+      <button class="ob-skip-btn" onclick="submitName(true)">skip for now</button>
+    </div>
+
+    <!-- STEP 2: WELCOME -->
+    <div class="ob-step" id="ob-step-2">
+      <span class="ob-flowers">🎀</span>
+      <div class="ob-title">Hello,</div>
+      <div class="welcome-name" id="welcome-name-display">Beautiful!</div>
+      <div class="confetti-row">✿ 🌸 ✦ 🌷 ✦ 🌸 ✿</div>
+      <div class="ob-body">Your personal 2026 planner is ready. Every page has your name on it — because this was made just for you. 💖</div>
+      <button class="ob-start-btn" onclick="enterApp()">✨ Open My Planner ✨</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     MAIN APP
+══════════════════════════════════ -->
+<div id="app">
+
+<nav class="topnav">
+  <span class="home-btn" onclick="showPage('index')" id="nav-title">✿ 2026 Planner</span>
+  <div class="breadcrumb" id="breadcrumb"></div>
+  <div class="save-bar">
+    <span id="save-toast">✓ Saved!</span>
+    <button class="sb-btn sb-install" id="nav-install-btn" onclick="triggerInstall()">📲 Install</button>
+    <button class="sb-btn sb-save" onclick="saveToFile()">💾 Save</button>
+    <button class="sb-btn sb-load" onclick="document.getElementById('file-input').click()">📂 Load</button>
+    <input type="file" id="file-input" accept=".json" style="display:none" onchange="loadFromFile(event)">
+  </div>
+</nav>
+
+<div id="install-banner">
+  <div class="ib-icon">📲</div>
+  <div class="ib-text">
+    <div class="ib-title">Install as App on your phone</div>
+    <div class="ib-sub">Open on your home screen — works offline too!</div>
+  </div>
+  <div class="ib-actions">
+    <button class="ib-install-btn" onclick="triggerInstall()">✿ Install Now</button>
+    <button class="ib-dismiss" onclick="dismissBanner()">Maybe later</button>
+    <button class="ib-install-btn" style="background:var(--sage-dark)" onclick="showInstallModal()">📖 How to</button>
+  </div>
+</div>
+
+<div id="install-modal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeInstallModal()">✕</button>
+    <div class="modal-title">Install as App</div>
+    <div class="modal-sub">Add to your home screen ✿</div>
+    <div class="os-tabs">
+      <button class="os-tab active" onclick="switchTab('android',this)">🤖 Android</button>
+      <button class="os-tab" onclick="switchTab('ios',this)">🍎 iPhone</button>
+      <button class="os-tab" onclick="switchTab('desktop',this)">🖥️ Desktop</button>
+    </div>
+    <div class="os-steps active" id="tab-android">
+      <div class="step"><div class="step-num">1</div><div class="step-text">Open in <strong>Chrome</strong> on Android</div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-text">Tap <strong>⋮ three-dot menu</strong> top right</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-text">Tap <strong>"Add to Home Screen"</strong></div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-text">Tap <strong>Add</strong> ✿</div></div>
+    </div>
+    <div class="os-steps" id="tab-ios">
+      <div class="step"><div class="step-num">1</div><div class="step-text">Open in <strong>Safari</strong> (not Chrome)</div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-text">Tap the <strong>Share ↑</strong> button at the bottom</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-text">Tap <strong>"Add to Home Screen"</strong></div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-text">Tap <strong>Add</strong> ✿</div></div>
+    </div>
+    <div class="os-steps" id="tab-desktop">
+      <div class="step"><div class="step-num">1</div><div class="step-text">Open in <strong>Chrome</strong> or <strong>Edge</strong></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-text">Click the <strong>⊕ install icon</strong> in the address bar</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-text">Click <strong>Install</strong></div></div>
+    </div>
+    <div class="modal-note">💡 Must be hosted online (e.g. GitHub Pages) for install to work.</div>
+  </div>
+</div>
+
+<!-- INDEX -->
+<div id="index-page" class="page active">
+  <div class="cover-deco">✦ ✿ ✦</div>
+  <h1 class="cover-title">2026</h1>
+  <div class="cover-owner" id="cover-owner-name"></div>
+  <p class="cover-subtitle">My Year in Bloom ✿</p>
+  <div class="divider"><span>❀</span></div>
+  <div class="quick-links">
+    <button class="ql-btn" onclick="showPage('index')">🗓 Year Index</button>
+    <button class="ql-btn notes-btn" id="notes-link">📓 My Notes</button>
+    <button class="ql-btn" style="border-color:var(--dusty-lilac)" onclick="showInstallModal()">📲 Install App</button>
+  </div>
+  <div class="months-grid" id="months-grid"></div>
+  <div class="note-strip">
+    <h3>✦ Year Intentions</h3>
+    <textarea class="med" id="year-intentions" placeholder="Write your intentions, dreams & goals for 2026…" oninput="setData('year-intentions',this.value)"></textarea>
+  </div>
+  <div class="page-footer" id="index-footer">made with love · 2026 ✿</div>
+</div>
+
+<div id="month-page" class="page"><div id="month-content"></div></div>
+<div id="week-page" class="page"><div id="week-content"></div></div>
+<div id="day-page" class="page"><div id="day-content"></div></div>
+
+<div id="notes-page" class="page">
+  <div class="pw">
+    <p class="np-title">My Notes</p>
+    <p class="np-sub" id="notes-sub">Thoughts, ideas & everything in between ✿</p>
+    <div class="notes-sections">
+      <div class="ns-card" style="border:1.5px solid var(--blush)"><h3 style="color:var(--mauve)">💭 Ideas & Inspiration</h3>
+        <textarea class="big" id="notes-ideas" placeholder="Sparks of inspiration…" oninput="setData('notes-ideas',this.value)"></textarea></div>
+      <div class="ns-card" style="border:1.5px solid var(--sage)"><h3 style="color:var(--sage-dark)">🌿 Gratitude List</h3>
+        <textarea class="big" id="notes-gratitude" placeholder="Things I'm grateful for…" oninput="setData('notes-gratitude',this.value)"></textarea></div>
+      <div class="ns-card" style="border:1.5px solid var(--dusty-lilac)"><h3 style="color:var(--lilac-dark)">✨ Bucket List</h3>
+        <textarea class="big" id="notes-bucket" placeholder="Things I want to do…" oninput="setData('notes-bucket',this.value)"></textarea></div>
+      <div class="ns-card" style="border:1.5px solid var(--latte);grid-column:1/-1"><h3 style="color:var(--gold)">📖 Free Writing</h3>
+        <textarea style="min-height:180px" id="notes-free" placeholder="Your thoughts, feelings…" oninput="setData('notes-free',this.value)"></textarea></div>
+    </div>
+    <div class="page-footer" id="notes-footer">✿ keep dreaming · keep growing · 2026 ✿</div>
+  </div>
+</div>
+
+</div><!-- end #app -->
+
+<script>
+/* ══════════════════════════════════════
+   ⚙️ CONFIG — CHANGE YOUR PASSWORD HERE
+══════════════════════════════════════ */
+const SECRET_PASSWORD = "PlannerCrafting@1#23"; // ← change this to your own password
+
+/* ══════════════════════════════════════
+   PWA MANIFEST
+══════════════════════════════════════ */
+const manifestData={name:"2026 Year Planner ✿",short_name:"Planner ✿",description:"My personal year planner",start_url:"./",display:"standalone",background_color:"#fdf6f0",theme_color:"#c97d93",orientation:"portrait-primary",icons:[{src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23f2c4ce'/%3E%3Ctext x='96' y='130' font-size='100' text-anchor='middle'%3E✿%3C/text%3E%3C/svg%3E",sizes:"192x192",type:"image/svg+xml"}]};
+const mblob=new Blob([JSON.stringify(manifestData)],{type:'application/json'});
+document.getElementById('manifest-placeholder').href=URL.createObjectURL(mblob);
+const swCode=`const CACHE='planner2026-v1';self.addEventListener('install',e=>{self.skipWaiting();});self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)));});`;
+if('serviceWorker' in navigator){const swb=new Blob([swCode],{type:'application/javascript'});navigator.serviceWorker.register(URL.createObjectURL(swb),{scope:'./'}).catch(()=>{});}
+
+/* ══════════════════════════════════════
+   INSTALL PROMPT
+══════════════════════════════════════ */
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;document.getElementById('install-banner').classList.add('show');document.getElementById('nav-install-btn').style.display='flex';});
+window.addEventListener('appinstalled',()=>{document.getElementById('install-banner').classList.remove('show');document.getElementById('nav-install-btn').style.display='none';showToast('✓ App Installed!');});
+function triggerInstall(){if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(r=>{if(r.outcome==='accepted')showToast('✓ Installing…');deferredPrompt=null;});}else{showInstallModal();}}
+function dismissBanner(){document.getElementById('install-banner').classList.remove('show');}
+function showInstallModal(){document.getElementById('install-modal').classList.add('show');}
+function closeInstallModal(){document.getElementById('install-modal').classList.remove('show');}
+function switchTab(os,btn){document.querySelectorAll('.os-tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.os-steps').forEach(s=>s.classList.remove('active'));btn.classList.add('active');document.getElementById('tab-'+os).classList.add('active');}
+document.getElementById('install-modal').addEventListener('click',e=>{if(e.target===document.getElementById('install-modal'))closeInstallModal();});
+
+/* ══════════════════════════════════════
+   ONBOARDING
+══════════════════════════════════════ */
+let userName = '';
+
+function goToStep(n){
+  document.querySelectorAll('.ob-step').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.ob-dot').forEach((d,i)=>{
+    d.classList.toggle('active', i===n);
+  });
+  document.getElementById('ob-step-'+n).classList.add('active');
+}
+
+function checkPassword(){
+  const val = document.getElementById('pw-input').value.trim();
+  const err = document.getElementById('pw-error');
+  if(!val){ err.textContent='Please enter the password ✿'; return; }
+  if(val !== SECRET_PASSWORD){ err.textContent='Oops! That password is incorrect 🌸'; document.getElementById('pw-input').value=''; return; }
+  err.textContent='';
+  goToStep(1);
+  setTimeout(()=>document.getElementById('name-input').focus(), 400);
+}
+
+function submitName(skip=false){
+  const val = document.getElementById('name-input').value.trim();
+  const err = document.getElementById('name-error');
+  if(!skip && !val){ err.textContent='Please enter your name 🌸'; return; }
+  err.textContent='';
+  userName = val || 'Beautiful';
+  document.getElementById('welcome-name-display').textContent = userName + '!';
+  goToStep(2);
+}
+
+function enterApp(){
+  // Save name
+  setData('user-name', userName);
+  autoSave();
+  // Hide onboarding, show app
+  document.getElementById('onboarding').style.opacity='0';
+  document.getElementById('onboarding').style.transition='opacity .5s';
+  setTimeout(()=>{
+    document.getElementById('onboarding').style.display='none';
+    document.getElementById('app').style.display='block';
+    applyUserName();
+    populateIndex();
+    populateNotesPage();
+  }, 500);
+}
+
+function applyUserName(){
+  const n = userName || getData('user-name','');
+  if(!n) return;
+  // Nav title
+  document.getElementById('nav-title').textContent = '✿ ' + n + "'s Planner";
+  // Cover
+  document.getElementById('cover-owner-name').textContent = n + "'s Planner";
+  // Footer
+  document.getElementById('index-footer').textContent = '✿ ' + n + "'s Year in Bloom · 2026 ✿";
+  document.getElementById('notes-footer').textContent = '✿ ' + n + ' · keep dreaming · 2026 ✿';
+  document.getElementById('notes-sub').textContent = n + "'s thoughts, ideas & everything in between ✿";
+}
+
+/* ══════════════════════════════════════
+   DATA STORE
+══════════════════════════════════════ */
+let DB={};
+function setData(k,v){DB[k]=v;autoSave();}
+function getData(k,fb=''){return DB[k]!==undefined?DB[k]:fb;}
+function autoSave(){try{localStorage.setItem('planner2026',JSON.stringify(DB));}catch(e){}}
+function autoLoad(){try{const s=localStorage.getItem('planner2026');if(s)DB=JSON.parse(s);}catch(e){}}
+function saveToFile(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(DB,null,2)],{type:'application/json'}));a.download='2026-planner-backup.json';a.click();showToast('✓ Saved!');}
+function loadFromFile(e){const r=new FileReader();r.onload=ev=>{try{DB=JSON.parse(ev.target.result);autoSave();refreshCurrentPage();showToast('✓ Loaded!');}catch{alert('Invalid file.');}};r.readAsText(e.target.files[0]);e.target.value='';}
+let toastTimer;
+function showToast(msg='✓ Saved!'){const t=document.getElementById('save-toast');t.textContent=msg;t.style.opacity='1';clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.opacity='0',2200);}
+
+/* ══════════════════════════════════════
+   STATIC DATA
+══════════════════════════════════════ */
+const MONTHS=[{name:'January',short:'Jan',emoji:'❄️',accent:'#bdd9f5'},{name:'February',short:'Feb',emoji:'💝',accent:'#f5bdd9'},{name:'March',short:'Mar',emoji:'🌸',accent:'#f5d9bd'},{name:'April',short:'Apr',emoji:'🌷',accent:'#bdf5d9'},{name:'May',short:'May',emoji:'🌻',accent:'#f5f0bd'},{name:'June',short:'Jun',emoji:'☀️',accent:'#f5bdbd'},{name:'July',short:'Jul',emoji:'🍦',accent:'#bdf5f5'},{name:'August',short:'Aug',emoji:'🌊',accent:'#bddbf5'},{name:'September',short:'Sep',emoji:'🍂',accent:'#f5d9bd'},{name:'October',short:'Oct',emoji:'🎃',accent:'#f5c0a0'},{name:'November',short:'Nov',emoji:'🍁',accent:'#d9bdf5'},{name:'December',short:'Dec',emoji:'🎄',accent:'#bdf5c9'}];
+const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const DAY_SHORT=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const TIMES=['7am','8am','9am','10am','11am','12pm','1pm','2pm','3pm','4pm','5pm','6pm','7pm','8pm'];
+const MONTH_STARTS=[3,6,6,2,4,0,2,5,1,3,6,1];
+const MONTH_DAYS=[31,28,31,30,31,30,31,31,30,31,30,31];
+const DEFAULT_HABITS=['🥤 Drink water','🧘 Mindfulness','🚶 Move body','📖 Read','😴 Sleep 8h'];
+
+/* ══════════════════════════════════════
+   ROUTING
+══════════════════════════════════════ */
+let currentPage='index',currentMonth=0,currentWeek=0,currentDay=0;
+function showPage(id){currentPage=id;document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id+'-page').classList.add('active');window.scrollTo(0,0);updateBreadcrumb(id);}
+function updateBreadcrumb(page){
+  const bc=document.getElementById('breadcrumb'),m=MONTHS[currentMonth];
+  let html=`<span onclick="showPage('index')">Index</span>`;
+  if(page==='notes')html+=` › Notes`;
+  if(['month','week','day'].includes(page))html+=` › <span onclick="showMonth(${currentMonth})">${m.name}</span>`;
+  if(['week','day'].includes(page))html+=` › <span onclick="showWeek(${currentMonth},${currentWeek})">Week ${currentWeek+1}</span>`;
+  if(page==='day')html+=` › ${DAYS[currentDay]}`;
+  bc.innerHTML=html;
+}
+function refreshCurrentPage(){
+  if(currentPage==='index'){populateIndex();showPage('index');}
+  else if(currentPage==='month')showMonth(currentMonth);
+  else if(currentPage==='week')showWeek(currentMonth,currentWeek);
+  else if(currentPage==='day')showDay(currentMonth,currentWeek,currentDay);
+  else if(currentPage==='notes'){populateNotesPage();showPage('notes');}
+}
+
+/* ══════════════════════════════════════
+   INDEX
+══════════════════════════════════════ */
+function populateIndex(){document.getElementById('year-intentions').value=getData('year-intentions');}
+const grid=document.getElementById('months-grid');
+MONTHS.forEach((m,i)=>{
+  const c=document.createElement('div');c.className='month-card';
+  c.style.setProperty('--card-accent',m.accent);
+  c.innerHTML=`<span class="mc-emoji">${m.emoji}</span><div class="mc-num">Month ${String(i+1).padStart(2,'0')}</div><div class="mc-name">${m.name}</div>`;
+  c.onclick=()=>showMonth(i);grid.appendChild(c);
+});
+
+/* ══════════════════════════════════════
+   MONTH
+══════════════════════════════════════ */
+function showMonth(mi){
+  currentMonth=mi;const m=MONTHS[mi];
+  const wc=Math.ceil((MONTH_STARTS[mi]+MONTH_DAYS[mi])/7);
+  let wh='';
+  for(let w=0;w<wc;w++){const s=w*7-MONTH_STARTS[mi]+1,e=Math.min(s+6,MONTH_DAYS[mi]),rs=Math.max(s,1);
+    wh+=`<div class="week-card" onclick="showWeek(${mi},${w})"><div class="wc-label">Week</div><div class="wc-num">${w+1}</div><div class="wc-dates">${m.short} ${rs} – ${m.short} ${Math.max(Math.min(e,MONTH_DAYS[mi]),rs)}</div></div>`;}
+  const mk=`month-${mi}`;
+  const n=getData('user-name','');
+  document.getElementById('month-content').innerHTML=`<div class="pw">
+    <div class="mp-header"><span class="mp-emoji">${m.emoji}</span>
+      <div><div class="mp-title">${m.name}</div><div class="mp-year">${n?n+"'s ":""}2026 · Month ${String(mi+1).padStart(2,'0')}</div></div></div>
+    <p class="scroll-hint">TAP A WEEK TO OPEN ↓</p>
+    <div class="weeks-grid">${wh}</div>
+    <div class="mp-notes"><h3>📝 ${m.name} Notes</h3>
+      <textarea class="med" placeholder="Monthly reflections…" oninput="setData('${mk}',this.value)">${getData(mk)}</textarea></div>
+    <div class="page-footer">${m.emoji} ${n?n+"'s ":""}${m.name} 2026 ${m.emoji}</div></div>`;
+  showPage('month');
+}
+
+/* ══════════════════════════════════════
+   WEEK
+══════════════════════════════════════ */
+function showWeek(mi,wi){
+  currentMonth=mi;currentWeek=wi;const m=MONTHS[mi];
+  let dh='';
+  for(let d=0;d<7;d++){const dn=wi*7-MONTH_STARTS[mi]+1+d,valid=dn>=1&&dn<=MONTH_DAYS[mi];
+    const prev=valid?getData(`day-${mi}-${wi}-${d}-morning`,''):'';
+    dh+=`<div class="day-cell" ${valid?`onclick="showDay(${mi},${wi},${d})"`:'style="cursor:default;opacity:.45"'}>
+      <div class="dc-name">${DAY_SHORT[d]}</div><div class="dc-date">${valid?dn:'—'}</div>
+      <div class="dc-preview">${prev?'✿ '+prev.slice(0,45):''}</div></div>`;}
+  const wk=['highlights','todo','intentions','reflections'];
+  const wl=['🌟 Week Highlights','📌 Weekly To-Do','💫 Intentions','🌿 Reflections'];
+  const wp=["The best moments…","Must-do's this week…","What I want to feel…","What went well…"];
+  let sh=wk.map((k,i)=>`<div class="ws-card"><h4>${wl[i]}</h4>
+    <textarea class="small" placeholder="${wp[i]}" oninput="setData('week-${mi}-${wi}-${k}',this.value)">${getData(`week-${mi}-${wi}-${k}`)}</textarea></div>`).join('');
+  const n=getData('user-name','');
+  document.getElementById('week-content').innerHTML=`<div class="pw">
+    <div class="wp-title">${m.name} · Week ${wi+1}</div>
+    <div class="wp-sub">${n?n+"'s ":""}2026 ${m.emoji}</div>
+    <p class="scroll-hint">TAP A DAY TO OPEN ↓</p>
+    <div class="days-row">${dh}</div>
+    <div class="week-summary">${sh}</div>
+    <div class="page-footer">${m.emoji} ${n?n+"'s ":""}Week ${wi+1} · ${m.name} 2026</div></div>`;
+  showPage('week');
+}
+
+/* ══════════════════════════════════════
+   DAY
+══════════════════════════════════════ */
+function showDay(mi,wi,di){
+  currentMonth=mi;currentWeek=wi;currentDay=di;const m=MONTHS[mi];
+  const dn=wi*7-MONTH_STARTS[mi]+1+di,valid=dn>=1&&dn<=MONTH_DAYS[mi];
+  const ds=valid?`${m.name} ${dn}, 2026`:`${m.name} 2026`,p=`day-${mi}-${wi}-${di}`;
+  const th=TIMES.map(t=>`<div class="ts-row"><span class="ts-time">${t}</span>
+    <input class="ts-input" type="text" value="${getData(`${p}-sched-${t}`)}" oninput="setData('${p}-sched-${t}',this.value)"></div>`).join('');
+  const hh=DEFAULT_HABITS.map((h,i)=>`<div class="habit-row">
+    <input type="checkbox" ${getData(`${p}-habit-${i}-check`,false)?'checked':''}
+      onchange="setData('${p}-habit-${i}-check',this.checked)">
+    <input type="text" value="${getData(`${p}-habit-${i}-text`,h)}"
+      oninput="setData('${p}-habit-${i}-text',this.value)"></div>`).join('');
+  const fs=[['morning','☀️ Morning Intentions','How do you want to feel today?'],
+            ['evening','🌙 Evening Reflection','How did today go?'],
+            ['priorities','✅ Top 3 Priorities','1.\n2.\n3.'],
+            ['gratitude','💖 Gratitude',"Today I'm grateful for…"]];
+  const fh=fs.map(([k,l,ph])=>`<div class="dp-block"><h4>${l}</h4>
+    <textarea class="small" placeholder="${ph}" oninput="setData('${p}-${k}',this.value)">${getData(`${p}-${k}`)}</textarea></div>`).join('');
+  const n=getData('user-name','');
+  document.getElementById('day-content').innerHTML=`<div class="pw">
+    <div class="dp-dayname">${n?n+"'s ":""}${DAYS[di]}</div>
+    <div class="dp-date">${ds}</div>
+    <div class="dp-grid">${fh}
+      <div class="dp-block full"><h4>🕐 Schedule</h4><div class="time-slots">${th}</div></div>
+      <div class="dp-block"><h4>📝 Notes</h4>
+        <textarea class="med" placeholder="Anything on your mind…" oninput="setData('${p}-notes',this.value)">${getData(`${p}-notes`)}</textarea></div>
+      <div class="dp-block"><h4>✨ Habits</h4>${hh}</div>
+      <div class="dp-block full"><h4>🌸 Daily Affirmation</h4>
+        <input type="text" value="${getData(`${p}-affirmation`)}" placeholder="I am… / Today I choose to…"
+          style="border-radius:10px;background:var(--cream2);padding:10px 14px;"
+          oninput="setData('${p}-affirmation',this.value)"></div>
+    </div>
+    <div class="page-footer">${m.emoji} ${n?n+"'s ":""}${DAYS[di]} · ${ds}</div></div>`;
+  showPage('day');
+}
+
+/* ══════════════════════════════════════
+   NOTES
+══════════════════════════════════════ */
+function populateNotesPage(){['ideas','gratitude','bucket','free'].forEach(k=>{const el=document.getElementById(`notes-${k}`);if(el)el.value=getData(`notes-${k}`);});}
+document.getElementById('notes-link').addEventListener('click',()=>{populateNotesPage();showPage('notes');});
+
+/* ══════════════════════════════════════
+   INIT — check if already logged in
+══════════════════════════════════════ */
+autoLoad();
+const savedName = getData('user-name','');
+if(savedName){
+  // Already set up before — skip onboarding
+  userName = savedName;
+  document.getElementById('onboarding').style.display='none';
+  document.getElementById('app').style.display='block';
+  applyUserName();
+  populateIndex();
+  populateNotesPage();
+}
+// else: onboarding shows (default)
+
+document.getElementById('pw-input').addEventListener('keydown',e=>{if(e.key==='Enter')checkPassword();});
+</script>
+</body>
+</html>
